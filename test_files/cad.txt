@@ -1,0 +1,51 @@
+for index in range(xy_wing_tensor_size.size(dim=0)):
+    xy_wing_list, first_dot = turn_to_list(xy_wing_tensor_size, index)
+    circle_diam = 1
+    first_dot = (int(((int(first_dot * 10**4))/(10**4))*10**4))/10**4
+    idx, item = max(
+    enumerate(xy_wing_list),
+    key=lambda x: x[1][1]
+    )
+    max_y_value = item[1]
+
+    max_x_value = xy_wing_list[idx][0]
+    print(f"""
+        first_dot = {first_dot}
+        max_x_value = {max_x_value}
+        max_y_value = {max_y_value}
+    """)
+
+
+    s = cq.Workplane("XY")
+    sPnts1 = xy_wing_list
+    sPnts2 = xy_wing_list
+    r = (
+        s
+        .moveTo(*sPnts1[0])
+        .spline(sPnts1[1:])
+        .spline(sPnts2[1:])
+        .close()
+    )
+    result = r.extrude(thickness)
+
+    result = (
+        result
+        .faces(">Z")
+        .workplane()
+        .center(first_dot+circle_diam/2, max_y_value/20)
+        .circle(circle_diam)
+        .cutThruAll()
+    )
+
+    result = (
+        result
+        .faces(">Z")
+        .workplane()
+        .center(max_x_value, max_y_value/4)
+        .circle(circle_diam)
+        .cutThruAll()
+    )
+
+
+    model_name = str("models\wing\model_" + str(index) +"_wing"+ ".step")
+    result.export(model_name)
